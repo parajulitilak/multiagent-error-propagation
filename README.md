@@ -3,7 +3,9 @@
 Controlled fault-injection study of error propagation in LLM agent pipelines (Decomposer → Solver → Verifier), evaluating error severity levels (Mild, Moderate, Severe), stage boundaries (Planning vs. Execution), and verifier prompting strategies (Direct, Chain-of-Thought, Rubric) with paired statistical testing.
 
 **SISTER 2026 · AI/ML Track (Dubai Computer Science Society & Delta Rising Foundation)**  
-Authors: Tilak Parajuli, Johnny Kozman, Arushi Waddepalli
+Authors: Tilak Parajuli\*, Johnny Kozman\*, Arushi Waddepalli\* (\*equal contribution)
+
+**Status:** manuscript. Written for the SISTER 2026 research institute; not yet peer reviewed or published at a venue. Every number below is taken from the paper draft in `paper/main.tex` and can be regenerated from the traces in `results/`.
 
 ---
 
@@ -40,18 +42,29 @@ This repository implements a controlled fault-injection methodology adapted from
 
 ---
 
-## 🌟 Key Research Discoveries
+## 🌟 Key Findings
 
-1. **Natural Error Absorption at Stage Boundaries:**
-   * LLM Solvers act as active semantic filters: **over 90% of plan-stage errors** ($C_1$) are naturally absorbed or corrected by the Solver without needing a verifier.
-   * Execution-stage errors ($C_2$) are lethal: turning OFF the verifier ($D_2$) more than doubles solver error propagation (Claude: 12.9% $\rightarrow$ 27.3%; Qwen: 11.2% $\rightarrow$ 24.8%).
+All numbers are from the paper (`paper/main.tex`), on GSM-Hard (n=200) with paired McNemar tests and Holm adjustment.
 
-2. **Verifier Prompt Strategy Impact (RQ2):**
-   * **Direct Verifiers Suffer from Bad Corrections:** Baseline zero-shot verifiers make calculation slips during corrections, yielding only **66.0%** correction precision on Claude.
-   * **CoT & Rubric Eliminate Bad Corrections:** Scratchpad reasoning (**CoT**) and 4-point checklists (**Rubric**) increase verifier correction precision to **95.9%–100.0%**, dropping solver error propagation from **12.9% down to 1.4%** (a 9.2x drop on Claude).
+1. **With a verifier in place, injected faults rarely survive on Claude Sonnet 4.6:** 2.9% of valid injections reach the final answer from either stage under the direct verifier.
+2. **The verifier carries the execution stage:** removing it raises execution-stage propagation on Claude from 2.9% to **27.3%** ($p_{holm} < 0.0001$). The planning-stage change under direct verification is small and not significant, because the solver absorbs most upstream errors before verification runs.
+3. **Verifier prompting matters most when the verifier is the weak link:** on Qwen 2.5 72B Instruct, direct prompting repairs only **78.5%** of the faults it catches and leaves 15.9% propagating, while chain-of-thought and rubric prompting reach **95.3% to 98.0%** repair precision and 4.6% to 4.7% propagation. On Claude all three strategies already repair 95.7% to 100.0% at the solver stage.
+4. **Model dependence:** the Qwen replication reproduces the direction of the verifier effect but not its magnitude (25.4% to 15.9%, not significant). Severity effects do not transfer across models, so we report no consistent severity effect.
 
-3. **Cross-Model Validation:**
-   * Validated on both closed (**Claude Sonnet 4.6**) and open-weights (**Qwen 2.5 72B Instruct**) models, proving these error dynamics are fundamental architectural properties of multi-agent LLM systems.
+**Limitations** (see the paper): one benchmark (GSM-Hard), two models, scripted synthetic faults, and some Qwen repair failures are answer-extraction artifacts; under a stricter reading Qwen direct repair precision rises to 84.8%.
+
+## 📚 Citation
+
+```bibtex
+@misc{parajuli2026verifier,
+  title  = {Which Verifier Catches What? Mapping Error Severity to Verifier Strategy
+            in Multi-Agent LLM Pipelines},
+  author = {Parajuli, Tilak and Kozman, Johnny and Waddepalli, Arushi},
+  year   = {2026},
+  note   = {Manuscript, SISTER 2026 AI/ML Track},
+  url    = {https://github.com/parajulitilak/multiagent-error-propagation}
+}
+```
 
 ---
 
